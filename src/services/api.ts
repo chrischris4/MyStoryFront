@@ -328,6 +328,77 @@ export class ApiService {
     return this.get<{ hasReported: boolean }>(`/report/check?storyId=${storyId}`);
   }
 
+  // --- Notifications ---
+  async registerPushToken(pushToken: string, language: string) {
+    return this.post<{ success: boolean }>('/notifications/register', { pushToken, language });
+  }
+
+  async getNotifications() {
+    return this.get<any[]>('/notifications');
+  }
+
+  async getUnreadNotificationsCount() {
+    return this.get<{ count: number }>('/notifications/unread-count');
+  }
+
+  async markNotificationRead(id: number) {
+    return this.patch<any>(`/notifications/${id}/read`);
+  }
+
+  async markAllNotificationsRead() {
+    return this.patch<any>('/notifications/read-all');
+  }
+
+  async clearNotifications() {
+    return this.delete<any>('/notifications');
+  }
+
+  async getNotificationSettings() {
+    return this.get<{ enabled: boolean }>('/notifications/settings');
+  }
+
+  async updateNotificationSettings(enabled: boolean) {
+    return this.patch<{ enabled: boolean }>('/notifications/settings', { enabled });
+  }
+
+  // --- Voix & narration ---
+  async getVoices() {
+    return this.get<{ presets: any[]; mine: any[]; maxCloned: number }>('/voices');
+  }
+
+  async previewVoice(id: number) {
+    return this.post<{ url: string }>(`/voices/${id}/preview`);
+  }
+
+  async deleteVoice(id: number) {
+    return this.delete<{ success: boolean }>(`/voices/${id}`);
+  }
+
+  async getPageAudio(pageId: number, narratorVoiceId?: number | null) {
+    return this.post<{ url: string }>(`/audio/pages/${pageId}`, narratorVoiceId ? { narratorVoiceId } : {});
+  }
+
+  // Multipart : on ne passe pas par request() qui envoie du JSON
+  async cloneVoice(fileUri: string, name: string) {
+    const token = this.getAuthToken();
+    const extension = fileUri.split('.').pop()?.toLowerCase() || 'm4a';
+    const form = new FormData();
+    form.append('audio', { uri: fileUri, name: `sample.${extension}`, type: `audio/${extension === 'm4a' ? 'mp4' : extension}` } as any);
+    form.append('name', name);
+    form.append('consent', 'true');
+
+    const response = await fetch(`${this.baseUrl}/voices/clone`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new ApiError(data?.message || `Erreur HTTP ${response.status}`, response.status, data);
+    }
+    return data;
+  }
+
   // --- Characters ---
   async getCharacters() {
     return this.get<any[]>('/character');

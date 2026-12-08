@@ -8,6 +8,7 @@ import {
 
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+// import VoicePicker from '~/components/VoicePicker'; // 🔇 voix désactivées
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '~/context/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -236,6 +237,7 @@ export default function CharacterModal({
       clothing: editCharacter?.clothing || '',
       animalType: editCharacter?.animalType || '',
       furColor: editCharacter?.furColor || '',
+      // voiceId: (editCharacter?.voiceId ?? editCharacter?.voice?.id ?? null) as number | null, // 🔇 voix désactivées
     }),
     [editCharacter, visible]
   );
@@ -252,6 +254,7 @@ export default function CharacterModal({
         type: values.characterType,
         gender: values.gender || undefined,
         description: values.description.trim() || undefined,
+        // voiceId: values.voiceId, // 🔇 voix désactivées
         ...(values.characterType === 'HUMAN'
           ? {
             age: values.age ? parseInt(values.age, 10) : undefined,
@@ -632,6 +635,14 @@ export default function CharacterModal({
                   <Text className="text-red-500 text-sm mt-1 font-baloo">{formik.errors.description}</Text>
                 )}
               </View>
+
+              {/* 🔇 voix désactivées
+              <VoicePicker
+                value={formik.values.voiceId}
+                onChange={(voiceId) => formik.setFieldValue('voiceId', voiceId)}
+                isNight={isNight}
+              />
+              */}
             </KeyboardAwareScrollView>
 
             {/* Actions */}

@@ -124,6 +124,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = async () => {
     try {
       clearTokenRefresh();
+      const currentToken = useUserStore.getState().accessToken;
+      if (currentToken) {
+        fetch(`${API_BASE_URL}/notifications/register`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${currentToken}` },
+        }).catch(() => {});
+      }
       await useUserStore.getState().logout();
     } catch (error) {
       console.error('Erreur lors de la déconnexion:', error);

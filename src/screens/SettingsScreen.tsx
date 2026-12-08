@@ -17,6 +17,9 @@ import { useTransactionsByUser, type Transaction } from '~/hooks/useTransactions
 import { useDeleteAccount } from '~/hooks/useDeleteAccount';
 import LottieView from 'lottie-react-native';
 import Background from '~/components/Background';
+import { useNotificationSettings, useUpdateNotificationSettings } from '~/hooks/useNotificationCenter';
+import { registerForPushNotificationsAsync } from '~/hooks/useNotifications';
+import { api } from '~/services/api';
 
 export default function SettingsScreen() {
     const { t } = useTranslation();
@@ -24,7 +27,20 @@ export default function SettingsScreen() {
     const navigation = useNavigation();
     const { isNight, toggleTheme } = useTheme();
     const { logout, user } = useAuth();
-    const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+    const { data: notificationsEnabled = true } = useNotificationSettings();
+    const updateNotificationSettings = useUpdateNotificationSettings();
+    const handleToggleNotifications = async (enabled: boolean) => {
+        playSound('toggle');
+        updateNotificationSettings.mutate(enabled);
+        if (enabled) {
+            const pushToken = await registerForPushNotificationsAsync();
+            if (pushToken) {
+                api.registerPushToken(pushToken, i18n.language).catch(() => {});
+            } else {
+                Toast.show({ type: 'info', text1: t('notifications.permissionTitle'), text2: t('notifications.permissionDenied') });
+            }
+        }
+    };
     const [isEditProfilModalVisible, setIsEditProfilModalVisible] = useState(false);
     const [isHistoryModalVisible, setIsHistoryModalVisible] = useState(false);
     const [isDeleteAccountModalVisible, setIsDeleteAccountModalVisible] = useState(false);
@@ -193,6 +209,19 @@ export default function SettingsScreen() {
                         />
                     </View>
                 </PlatformBlur>
+                {/* 🔇 voix désactivées
+                <PlatformBlur intensity={90}
+                    tint={isNight ? 'dark' : 'light'} className='p-4 rounded-3xl overflow-hidden mb-4' style={{ backgroundColor: isNight ? '#1e293b90' : '#38b6ff10' }}>
+                    <View className='flex flex-row justify-between mb-4'>
+                        <Text className={` ${isNight ? "text-white" : "text-slate-800"} text-2xl md:text-3xl font-baloo-semibold self-start`}>{t('voices.title')}</Text>
+                        <Feather name="mic" size={20} color={isNight ? "#fff" : "#000"} />
+                    </View>
+                    <TouchableOpacity onPress={() => { playSound('click'); navigation.navigate('Voices' as never); }} className='flex flex-row justify-between items-center'>
+                        <Text className={` ${isNight ? "text-white/80" : "text-slate-500"} text-lg font-baloo self-start`}>{t('voices.manage')}</Text>
+                        <Feather name="chevron-right" size={20} color={isNight ? "#fff" : "#000"} />
+                    </TouchableOpacity>
+                </PlatformBlur>
+                */}
                 <PlatformBlur intensity={90}
                     tint={isNight ? 'dark' : 'light'} className='p-4 rounded-3xl overflow-hidden mb-4' style={{ backgroundColor: isNight ? '#1e293b90' : '#38b6ff10' }}>
                     <View className='flex flex-row justify-between mb-4'>
@@ -204,7 +233,7 @@ export default function SettingsScreen() {
                         <Text className={` ${isNight ? "text-white/80" : "text-slate-500"} text-lg font-baloo self-start`}>{t('settings.enableNotifications')}</Text>
                         <Switch
                             value={notificationsEnabled}
-                            onValueChange={setNotificationsEnabled}
+                            onValueChange={handleToggleNotifications}
                             thumbColor={notificationsEnabled ? '#38A169' : '#ccc'}
                         />
                     </View>

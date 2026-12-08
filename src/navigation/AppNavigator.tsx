@@ -16,6 +16,9 @@ import OpeningScreen from '~/screens/Opening';
 import BillingScreen from '~/screens/BillingScreen';
 import SettingsScreen from '~/screens/SettingsScreen';
 import GroupScreen from '~/screens/GroupScreen';
+import NotificationsScreen from '~/screens/NotificationsScreen';
+// import VoicesScreen from '~/screens/VoicesScreen'; // 🔇 voix désactivées
+import { navigationRef, flushPendingNavigation } from '~/navigation/navigationRef';
 import ProtectedRoute from '~/components/ProtectedRoute';
 import BottomNavBar from '~/navigation/BottomNavBar';
 import FloatingStoryCreation from '~/components/FloatingStoryCreation';
@@ -99,6 +102,22 @@ function AppNavigatorContent() {
                     </ProtectedRoute>
                 )}
             </Stack.Screen>
+            <Stack.Screen name="Notifications">
+                {(props) => (
+                    <ProtectedRoute>
+                        <NotificationsScreen {...props} />
+                    </ProtectedRoute>
+                )}
+            </Stack.Screen>
+            {/* 🔇 voix désactivées
+            <Stack.Screen name="Voices">
+                {(props) => (
+                    <ProtectedRoute>
+                        <VoicesScreen {...props} />
+                    </ProtectedRoute>
+                )}
+            </Stack.Screen>
+            */}
             <Stack.Screen name="CompleteProfileScreen" component={CompleteProfileScreen} />
         </Stack.Navigator>
     );
@@ -107,7 +126,7 @@ function AppNavigatorContent() {
 export default function AppNavigator() {
 
     return (
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation} onStateChange={flushPendingNavigation}>
             <AppNavigatorContent />
             <FloatingStoryCreation />
         </NavigationContainer>

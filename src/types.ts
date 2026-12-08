@@ -8,6 +8,8 @@ export type RootStackParamList = {
   StoryDetail: { storyId: number };
   BillingScreen: undefined;
   GroupScreen: undefined;
+  Notifications: undefined;
+  Voices: undefined;
   CompleteProfileScreen: { accessToken: string; refreshToken: string };
 };
 
@@ -82,6 +84,8 @@ export type Character = {
   // Champs animaux
   animalType?: string;
   furColor?: string;
+  voiceId?: number | null;
+  voice?: { id: number; name: string; kind: 'PRESET' | 'CLONED' } | null;
   // Métadonnées
   createdAt?: string;
   updatedAt?: string;
@@ -106,6 +110,7 @@ export type CreateCharacterInput = {
   clothing?: string;
   animalType?: string;
   furColor?: string;
+  voiceId?: number | null;
 };
 
 export type UpdateCharacterInput = Partial<CreateCharacterInput>;

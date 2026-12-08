@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   Animated,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
@@ -24,6 +25,8 @@ import FrameMenu from './FrameMenu';
 import { useTranslation } from 'react-i18next';
 import { STORY_MUSICS, MUSIC_CATEGORIES } from '../../assets/sounds/storySounds';
 import type { StoryMusic } from '../../assets/sounds/storySounds';
+import Toast from 'react-native-toast-message';
+// import { useStoryNarration } from '~/hooks/useVoices'; // 🔇 voix désactivées
 
 interface FullScreenStoryModalProps {
   visible: boolean;
@@ -68,12 +71,20 @@ export default function FullScreenStoryModal({
     }
   }, [selectedMusic, audioPlayer]);
 
+  const [isNarrating, setIsNarrating] = useState(false);
+
   // Arrêter la musique quand on ferme le modal
   useEffect(() => {
     if (!visible && audioPlayer) {
       audioPlayer.pause();
     }
+    if (!visible) setIsNarrating(false);
   }, [visible, audioPlayer]);
+
+  // Baisser la musique pendant la lecture audio
+  useEffect(() => {
+    if (audioPlayer) audioPlayer.volume = isNarrating ? 0.15 : 0.5;
+  }, [isNarrating, audioPlayer]);
   const [brightness, setBrightness] = useState(0.7);
   const [isNightMode, setIsNightMode] = useState(false);
   const [showFrameMenu, setShowFrameMenu] = useState(false);
@@ -178,6 +189,35 @@ export default function FullScreenStoryModal({
   const allItems = coverUrl
     ? [{ id: 'cover', imageUrl: coverUrl, isCover: true }, ...sortedPages.map(p => ({ ...p, isCover: false }))]
     : sortedPages.map(p => ({ ...p, isCover: false }));
+
+  const currentItem: any = allItems[currentPageIndex];
+  const nextItem: any = allItems[currentPageIndex + 1];
+  const isLastPage = currentPageIndex >= allItems.length - 1;
+
+  // 🔇 voix désactivées
+  // const { isLoading: isNarrationLoading } = useStoryNarration({
+  //   pageId: currentItem && !currentItem.isCover ? currentItem.id : null,
+  //   nextPageId: nextItem && !nextItem.isCover ? nextItem.id : null,
+  //   enabled: visible && isNarrating,
+  //   onPageFinished: () => {
+  //     if (isLastPage) {
+  //       setIsNarrating(false);
+  //     } else {
+  //       setTimeout(() => goToNextPage(), 700);
+  //     }
+  //   },
+  //   onError: () => {
+  //     setIsNarrating(false);
+  //     Toast.show({ type: 'error', text1: t('voices.narrationErrorTitle'), text2: t('voices.narrationError') });
+  //   },
+  // });
+
+  // // La couverture n'a pas de texte : on passe directement à la première page
+  // useEffect(() => {
+  //   if (isNarrating && currentItem?.isCover && !isLastPage) {
+  //     goToNextPage();
+  //   }
+  // }, [isNarrating, currentPageIndex]);
 
   const handleCloseMenus = () => {
     // Fermer tous les sous-menus si on touche ailleurs
@@ -819,6 +859,28 @@ export default function FullScreenStoryModal({
                   <Feather name="chevron-right" size={24} color={currentPageIndex === allItems.length - 1 ? '#999' : 'black'} />
                 </TouchableOpacity>
               </View>
+              {/* 🔇 Bouton lecture audio — voix désactivées
+              <TouchableOpacity
+                onPress={() => setIsNarrating(!isNarrating)}
+                style={{
+                  backgroundColor: isNarrating ? '#5FD5FF' : 'rgba(255, 255, 255, 0.7)',
+                  borderRadius: 40,
+                  width: 65,
+                  height: 65,
+                  position: 'absolute',
+                  bottom: 255 + (isRotated ? 0 : safeBottom),
+                  right: 16 + (isRotated ? safeBottom : 0),
+                }}
+                className='flex justify-center items-center'
+              >
+                {isNarrating && isNarrationLoading ? (
+                  <ActivityIndicator color="black" />
+                ) : (
+                  <Feather name={isNarrating ? 'pause' : 'headphones'} size={24} color="black" />
+                )}
+              </TouchableOpacity>
+              */}
+
               {/* Bouton fermer - positionné sous le toggle button */}
               <TouchableOpacity
                 onPress={onClose}

@@ -15,6 +15,7 @@ import { useSound } from '~/context/SoundContext';
 import { useEffect, useRef } from 'react';
 import Toast from 'react-native-toast-message';
 import { useGroupInvitations } from '~/hooks/useGroupInvitations';
+import { useUnreadNotificationsCount } from '~/hooks/useNotificationCenter';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ export default function HomeScreen() {
   const { bottom: bottomInset, top: topInset } = useSafeAreaInsets();
   const { data: invitations = [] } = useGroupInvitations();
   const pendingInvitationsCount = invitations.filter((inv: any) => inv.status === 'PENDING').length;
+  const { data: unreadNotifications = 0 } = useUnreadNotificationsCount();
 
   const translateX = useRef(new Animated.Value(width)).current;
   const animationRef = useRef(null);
@@ -104,6 +106,26 @@ export default function HomeScreen() {
       {/* 🌟 Contenu principal au-dessus */}
       <View className="flex-1 items-center w-full absolute left-0 right-0 bottom-0" style={{ top: Platform.OS === 'android' ? topInset : 0 }}>
         <View className="flex flex-row mt-8 md:mt-12 w-full items-center relative">
+          {/* Bouton notifications en haut à gauche */}
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Notifications' as never)}
+            className="absolute left-0 top-0 z-10"
+            style={isMd ? { left: 28 } : { left: 16 }}
+          >
+            <PlatformBlur
+              intensity={90}
+              tint={isNight ? 'dark' : 'light'}
+              className="p-3 rounded-full overflow-hidden"
+              style={{ backgroundColor: isNight ? '#1e293b90' : '#38b6ff10' }}
+            >
+              <Feather name="bell" size={24} color={isNight ? '#ffffff' : '#334155'} />
+            </PlatformBlur>
+            {unreadNotifications > 0 && (
+              <View className="absolute -top-1 -right-1 bg-red-500 rounded-full min-w-[20px] h-[20px] items-center justify-center px-1">
+                <Text className="text-white text-xs font-baloo-bold -mb-[2px]">{unreadNotifications > 99 ? '99+' : unreadNotifications}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
           {/* Bouton musique en haut à droite */}
           <TouchableOpacity
             onPress={toggleBackgroundMusic}
